@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mida.so Demo - A/B Testing & Feature Flags</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+            padding: 30px;
+            border: 2px solid #f1f5f9;
+            border-radius: 15px;
+            background: #fafbfc;
+        }
+
+        .section h2 {
+            color: #1e293b;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-icon {
+            width: 24px;
+            height: 24px;
+            background: #4f46e5;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #4f46e5;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+        }
+
+        .btn-success {
+            background: #10b981;
+        }
+
+        .btn-warning {
+            background: #f59e0b;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #10b981;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .result.error {
+            border-left-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .user-info {
+            background: #f0f9ff;
+            border: 2px solid #0ea5e9;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .user-info h3 {
+            color: #0c4a6e;
+            margin-bottom: 10px;
+        }
+
+        .user-id {
+            font-family: monospace;
+            background: #e0f2fe;
+            padding: 8px 12px;
+            border-radius: 6px;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .demo-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .demo-btn {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .demo-btn:hover {
+            background: #e2e8f0;
+            border-color: #4f46e5;
+        }
+
+        .demo-btn h4 {
+            margin-bottom: 5px;
+            color: #1e293b;
+        }
+
+        .demo-btn p {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-online {
+            background: #10b981;
+        }
+
+        .status-offline {
+            background: #ef4444;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧪 Mida.so Demo</h1>
+            <p>Test A/B Testing, Feature Flags, and Event Tracking</p>
+        </div>
+
+        <div class="content">
+            <!-- User Session -->
+            <!-- <div class="user-info">
+                <h3>👤 Current User Session</h3>
+                <div class="user-id" id="currentUserId">Loading...</div>
+                <div>
+                    <span class="status-indicator status-online"></span>
+                    <span>Session Active</span>
+                </div>
+            </div> -->
+
+            <!-- A/B Testing Section -->
+            <div class="section">
+                <h2><span class="section-icon">A</span>A/B Testing</h2>
+                <p>Test experiment assignment and track user behavior across different variants.</p>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="experimentKey">Experiment Key</label>
+                        <input type="text" id="experimentKey" placeholder="Enter your experiment key" value="">
+                       
+                    </div>
+                    <div class="form-group">
+                        <label for="experimentUserId">User ID (optional)</label>
+                        <input type="text" id="experimentUserId" placeholder="Leave empty to use current user">
+                    </div>
+                </div>
+                
+                <button class="btn" onclick="getExperiment()">Get Experiment Version</button>
+                <div id="experimentResult" class="result" style="display: none;"></div>
+            </div>
+
+            <!-- Event Tracking Section -->
+            <div class="section">
+                <h2><span class="section-icon">📊</span>Event Tracking</h2>
+                <p>Log user events and track custom metrics.</p>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="eventName">Event Name</label>
+                        <input type="text" id="eventName" placeholder="Enter event name (e.g., page_view)" value="page_view">
+                        <small style="color: #6b7280; font-size: 12px; margin-top: 4px; display: block;">
+                            Try: page_view, button_click, purchase, signup, or your own event name
+                        </small>
+                    </div>
+                    <div class="form-group">
+                        <label for="eventUserId">User ID (optional)</label>
+                        <input type="text" id="eventUserId" placeholder="Leave empty to use current user">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="eventProperties">Event Properties (JSON)</label>
+                    <textarea id="eventProperties" rows="3" placeholder='{"revenue": 99.99, "currency": "USD", "quantity": 1}'></textarea>
+                </div>
+                
+                <button class="btn btn-success" onclick="logEvent()">Log Event</button>
+                <div id="eventResult" class="result" style="display: none;"></div>
+            </div>
+
+            <!-- User Attributes Section -->
+            <div class="section">
+                <h2><span class="section-icon">👤</span>User Attributes</h2>
+                <p>Set and manage user-specific attributes for personalization.</p>
+                
+                <div class="form-group">
+                    <label for="attributeUserId">User ID (optional)</label>
+                    <input type="text" id="attributeUserId" placeholder="Leave empty to use current user">
+                </div>
+                
+                <div class="form-group">
+                    <label for="userAttributes">User Attributes (JSON)</label>
+                    <textarea id="userAttributes" rows="4" placeholder='{"gender": "male", "company_name": "Apple Inc", "plan": "premium", "age": 28}'></textarea>
+                </div>
+                
+                <button class="btn btn-warning" onclick="setAttributes()">Set User Attributes</button>
+                <div id="attributeResult" class="result" style="display: none;"></div>
+            </div>
+
+            <!-- Feature Flags Section -->
+            <div class="section">
+                <h2><span class="section-icon">🚩</span>Feature Flags</h2>
+                <p>Control feature rollouts and check if features are enabled for users.</p>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="featureKey">Feature Key</label>
+                        <input type="text" id="featureKey" placeholder="Enter your feature key (e.g., new-dashboard)" value="new-dashboard">
+                        <small style="color: #6b7280; font-size: 12px; margin-top: 4px; display: block;">
+                            Try: new-dashboard, advanced-analytics, dark-mode, premium-features, or your own feature key
+                        </small>
+                    </div>
+                    <div class="form-group">
+                        <label for="featureUserId">User ID (optional)</label>
+                        <input type="text" id="featureUserId" placeholder="Leave empty to use current user">
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button class="btn" onclick="checkFeature()">Check Feature Flag</button>
+                    <button class="btn btn-secondary" onclick="reloadFeatures()">Reload Feature Flags</button>
+                </div>
+                
+                <div id="featureResult" class="result" style="display: none;"></div>
+            </div>
+
+            <!-- Quick Demo Actions -->
+            <div class="section">
+                <h2><span class="section-icon">⚡</span>Quick Demo Actions</h2>
+                <p>Try common scenarios with one click.</p>
+                
+                <div class="demo-actions">
+                    <div class="demo-btn" onclick="runQuickDemo('experiment')">
+                        <h4>🧪 A/B Test Demo</h4>
+                        <p>Test button color experiment</p>
+                    </div>
+                    <div class="demo-btn" onclick="runQuickDemo('purchase')">
+                        <h4>💰 Purchase Event</h4>
+                        <p>Log a sample purchase</p>
+                    </div>
+                    <div class="demo-btn" onclick="runQuickDemo('signup')">
+                        <h4>📝 User Signup</h4>
+                        <p>Set user attributes & log signup</p>
+                    </div>
+                    <div class="demo-btn" onclick="runQuickDemo('feature')">
+                        <h4>🚩 Feature Check</h4>
+                        <p>Check if dark mode is enabled</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUserId = null;
+
+        // Initialize user session
+        async function initUser() {
+            try {
+                const response = await fetch('/api/user');
+                const data = await response.json();
+                currentUserId = data.userId;
+                document.getElementById('currentUserId').textContent = currentUserId;
+            } catch (error) {
+                console.error('Failed to initialize user:', error);
+            }
+        }
+
+        // A/B Testing
+        async function getExperiment() {
+            const experimentKey = document.getElementById('experimentKey').value;
+            const userId = document.getElementById('experimentUserId').value || currentUserId;
+            
+            try {
+                const response = await fetch(`/api/experiment/${experimentKey}?userId=${userId}`);
+                const data = await response.json();
+                
+                const resultDiv = document.getElementById('experimentResult');
+                resultDiv.style.display = 'block';
+                resultDiv.textContent = JSON.stringify(data, null, 2);
+                resultDiv.className = 'result';
+            } catch (error) {
+                showError('experimentResult', error.message);
+            }
+        }
+
+        // Event Tracking
+        async function logEvent() {
+            const eventName = document.getElementById('eventName').value;
+            const userId = document.getElementById('eventUserId').value || currentUserId;
+            const propertiesText = document.getElementById('eventProperties').value;
+            
+            let properties = {};
+            if (propertiesText.trim()) {
+                try {
+                    properties = JSON.parse(propertiesText);
+                } catch (e) {
+                    showError('eventResult', 'Invalid JSON in properties field');
+                    return;
+                }
+            }
+            
+            try {
+                const response = await fetch('/api/event', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ eventName, userId, properties })
+                });
+                const data = await response.json();
+                
+                const resultDiv = document.getElementById('eventResult');
+                resultDiv.style.display = 'block';
+                resultDiv.textContent = JSON.stringify(data, null, 2);
+                resultDiv.className = 'result';
+            } catch (error) {
+                showError('eventResult', error.message);
+            }
+        }
+
+        // User Attributes
+        async function setAttributes() {
+            const userId = document.getElementById('attributeUserId').value || currentUserId;
+            const attributesText = document.getElementById('userAttributes').value;
+            
+            let attributes = {};
+            if (attributesText.trim()) {
+                try {
+                    attributes = JSON.parse(attributesText);
+                } catch (e) {
+                    showError('attributeResult', 'Invalid JSON in attributes field');
+                    return;
+                }
+            }
+            
+            try {
+                const response = await fetch('/api/attributes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId, attributes })
+                });
+                const data = await response.json();
+                
+                const resultDiv = document.getElementById('attributeResult');
+                resultDiv.style.display = 'block';
+                resultDiv.textContent = JSON.stringify(data, null, 2);
+                resultDiv.className = 'result';
+            } catch (error) {
+                showError('attributeResult', error.message);
+            }
+        }
+
+        // Feature Flags
+        async function checkFeature() {
+            const featureKey = document.getElementById('featureKey').value;
+            const userId = document.getElementById('featureUserId').value || currentUserId;
+            
+            try {
+                const response = await fetch(`/api/feature/${featureKey}?userId=${userId}`);
+                const data = await response.json();
+                
+                const resultDiv = document.getElementById('featureResult');
+                resultDiv.style.display = 'block';
+                resultDiv.textContent = JSON.stringify(data, null, 2);
+                resultDiv.className = 'result';
+            } catch (error) {
+                showError('featureResult', error.message);
+            }
+        }
+
+        async function reloadFeatures() {
+            const userId = document.getElementById('featureUserId').value || currentUserId;
+            
+            try {
+                const response = await fetch('/api/features/reload', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId })
+                });
+                const data = await response.json();
+                
+                const resultDiv = document.getElementById('featureResult');
+                resultDiv.style.display = 'block';
+                resultDiv.textContent = JSON.stringify(data, null, 2);
+                resultDiv.className = 'result';
+            } catch (error) {
+                showError('featureResult', error.message);
+            }
+        }
+
+        // Quick Demo Actions
+        async function runQuickDemo(type) {
+            switch (type) {
+                case 'experiment':
+                    document.getElementById('experimentKey').value = 'button-color';
+                    await getExperiment();
+                    break;
+                case 'purchase':
+                    document.getElementById('eventName').value = 'purchase';
+                    document.getElementById('eventProperties').value = '{"revenue": 99.99, "currency": "USD", "quantity": 1}';
+                    await logEvent();
+                    break;
+                case 'signup':
+                    document.getElementById('userAttributes').value = '{"gender": "male", "company_name": "Demo Corp", "plan": "premium"}';
+                    await setAttributes();
+                    document.getElementById('eventName').value = 'signup';
+                    document.getElementById('eventProperties').value = '{"source": "demo", "plan": "premium"}';
+                    await logEvent();
+                    break;
+                case 'feature':
+                    document.getElementById('featureKey').value = 'dark-mode';
+                    await checkFeature();
+                    break;
+            }
+        }
+
+        function showError(elementId, message) {
+            const resultDiv = document.getElementById(elementId);
+            resultDiv.style.display = 'block';
+            resultDiv.textContent = `Error: ${message}`;
+            resultDiv.className = 'result error';
+        }
+
+        // Initialize on page load
+        initUser();
+    </script>
+</body>
+</html>
