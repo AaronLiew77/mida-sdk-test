@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mida SDK Live Monitor</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .status-bar {
+            background: #f8fafc;
+            padding: 20px;
+            border-bottom: 2px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ef4444;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.running {
+            background: #10b981;
+        }
+
+        .status-dot.stopped {
+            background: #6b7280;
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: #6b7280;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn.stop {
+            background: #ef4444;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #3b82f6;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .metric-label {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .charts-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .chart-container {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+            height: 400px;
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #1e293b;
+        }
+
+        .live-log {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            height: 300px;
+            overflow-y: auto;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 12px;
+        }
+
+        .log-entry {
+            margin-bottom: 5px;
+            padding: 2px 0;
+        }
+
+        .log-success {
+            color: #10b981;
+        }
+
+        .log-error {
+            color: #ef4444;
+        }
+
+        .log-info {
+            color: #3b82f6;
+        }
+
+        .sdk-info {
+            background: #e0f2fe;
+            border: 2px solid #0ea5e9;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .sdk-info h3 {
+            color: #0c4a6e;
+            margin-bottom: 10px;
+        }
+
+        .sdk-info p {
+            margin-bottom: 5px;
+            color: #0c4a6e;
+        }
+
+        .connection-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #ef4444;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .connection-status.connected {
+            background: #10b981;
+        }
+
+        @media (max-width: 768px) {
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .status-bar {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="connection-status" id="connectionStatus">
+        🔌 Connecting...
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Mida SDK Live Monitor</h1>
+            <p>Real-time stress testing with live network monitoring</p>
+        </div>
+
+        <div class="status-bar">
+            <div class="status-indicator">
+                <div class="status-dot" id="statusDot"></div>
+                <span id="statusText">Stopped</span>
+            </div>
+            <div class="controls">
+                <button class="btn" id="startBtn" onclick="startTest()">Start Test</button>
+                <button class="btn stop" id="stopBtn" onclick="stopTest()" disabled>Stop Test</button>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="sdk-info">
+                <h3>🔧 SDK Information</h3>
+                <p><strong>Package:</strong> mida-node</p>
+                <p><strong>Test Type:</strong> Direct SDK method calls (no HTTP server)</p>
+                <p><strong>Project Key:</strong> <span id="projectKey">Loading...</span></p>
+                <p><strong>WebSocket:</strong> <span id="wsStatus">Connecting...</span></p>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value" id="totalRequests">0</div>
+                    <div class="metric-label">Total SDK Calls</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value success-rate" id="successfulRequests">0</div>
+                    <div class="metric-label">Successful Calls</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value error-rate" id="failedRequests">0</div>
+                    <div class="metric-label">Failed Calls</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="avgResponseTime">0ms</div>
+                    <div class="metric-label">Avg Response Time</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="maxResponseTime">0ms</div>
+                    <div class="metric-label">Max Response Time</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="requestsPerSecond">0</div>
+                    <div class="metric-label">Calls/Second</div>
+                </div>
+            </div>
+
+            <div class="charts-container">
+                <div class="chart-container">
+                    <div class="chart-title">Response Time (Live)</div>
+                    <canvas id="responseTimeChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-title">Success Rate (Live)</div>
+                    <canvas id="successRateChart"></canvas>
+                </div>
+            </div>
+
+            <div class="live-log" id="liveLog">
+                <div class="log-entry log-info">🚀 Live Monitor Ready</div>
+                <div class="log-entry log-info">📡 Waiting for WebSocket connection...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let ws = null;
+        let responseTimeChart = null;
+        let successRateChart = null;
+        let responseTimeData = [];
+        let successRateData = [];
+        let isConnected = false;
+
+        // Initialize charts
+        function initCharts() {
+            const responseTimeCtx = document.getElementById('responseTimeChart').getContext('2d');
+            responseTimeChart = new Chart(responseTimeCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Response Time (ms)',
+                        data: [],
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Response Time (ms)'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Time'
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 0
+                    }
+                }
+            });
+
+            const successRateCtx = document.getElementById('successRateChart').getContext('2d');
+            successRateChart = new Chart(successRateCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Successful', 'Failed'],
+                    datasets: [{
+                        data: [0, 0],
+                        backgroundColor: ['#10b981', '#ef4444'],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Connect to WebSocket
+        function connectWebSocket() {
+            ws = new WebSocket('ws://localhost:3004');
+            
+            ws.onopen = function() {
+                isConnected = true;
+                document.getElementById('connectionStatus').textContent = '🟢 Connected';
+                document.getElementById('connectionStatus').className = 'connection-status connected';
+                document.getElementById('wsStatus').textContent = 'Connected';
+                addLog('🟢 WebSocket connected', 'log-success');
+            };
+
+            ws.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                handleWebSocketMessage(data);
+            };
+
+            ws.onclose = function() {
+                isConnected = false;
+                document.getElementById('connectionStatus').textContent = '🔴 Disconnected';
+                document.getElementById('connectionStatus').className = 'connection-status';
+                document.getElementById('wsStatus').textContent = 'Disconnected';
+                addLog('🔴 WebSocket disconnected', 'log-error');
+                
+                // Try to reconnect after 3 seconds
+                setTimeout(connectWebSocket, 3000);
+            };
+
+            ws.onerror = function(error) {
+                addLog('❌ WebSocket error: ' + error, 'log-error');
+            };
+        }
+
+        // Handle WebSocket messages
+        function handleWebSocketMessage(data) {
+            switch (data.type) {
+                case 'connection':
+                    updateProjectKey(data.data.projectKey);
+                    updateStatus(data.data.isRunning);
+                    updateMetrics(data.data.summary);
+                    break;
+                case 'request_complete':
+                    addLog(`✅ ${data.data.methodName} completed in ${data.data.duration}ms`, 'log-success');
+                    updateResponseTimeChart(data.data);
+                    updateMetrics(data.summary);
+                    break;
+                case 'request_error':
+                    addLog(`❌ ${data.data.methodName} failed: ${data.data.error}`, 'log-error');
+                    updateResponseTimeChart(data.data);
+                    updateMetrics(data.summary);
+                    break;
+                case 'test_complete':
+                    addLog('🏁 Test completed!', 'log-info');
+                    updateStatus(false);
+                    updateMetrics(data.summary);
+                    break;
+                case 'test_stopped':
+                    addLog('⏹️ Test stopped by user', 'log-info');
+                    updateStatus(false);
+                    updateMetrics(data.summary);
+                    break;
+            }
+        }
+
+        // Update project key display
+        function updateProjectKey(projectKey) {
+            document.getElementById('projectKey').textContent = projectKey;
+        }
+
+        // Update status indicators
+        function updateStatus(isRunning) {
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+            const startBtn = document.getElementById('startBtn');
+            const stopBtn = document.getElementById('stopBtn');
+
+            if (isRunning) {
+                statusDot.className = 'status-dot running';
+                statusText.textContent = 'Running';
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+            } else {
+                statusDot.className = 'status-dot stopped';
+                statusText.textContent = 'Stopped';
+                startBtn.disabled = false;
+                stopBtn.disabled = true;
+            }
+        }
+
+        // Update metrics display
+        function updateMetrics(summary) {
+            document.getElementById('totalRequests').textContent = summary.totalRequests;
+            document.getElementById('successfulRequests').textContent = summary.successfulRequests;
+            document.getElementById('failedRequests').textContent = summary.failedRequests;
+            document.getElementById('avgResponseTime').textContent = summary.averageResponseTime.toFixed(2) + 'ms';
+            document.getElementById('maxResponseTime').textContent = summary.maxResponseTime + 'ms';
+            document.getElementById('requestsPerSecond').textContent = summary.requestsPerSecond.toFixed(2);
+
+            // Update success rate chart
+            if (summary.totalRequests > 0) {
+                const successRate = (summary.successfulRequests / summary.totalRequests) * 100;
+                const failureRate = 100 - successRate;
+                
+                successRateChart.data.datasets[0].data = [successRate, failureRate];
+                successRateChart.update();
+            }
+        }
+
+        // Update response time chart
+        function updateResponseTimeChart(data) {
+            const now = new Date().toLocaleTimeString();
+            responseTimeChart.data.labels.push(now);
+            responseTimeChart.data.datasets[0].data.push(data.duration);
+            
+            // Keep only last 50 data points
+            if (responseTimeChart.data.labels.length > 50) {
+                responseTimeChart.data.labels.shift();
+                responseTimeChart.data.datasets[0].data.shift();
+            }
+            
+            responseTimeChart.update();
+        }
+
+        // Add log entry
+        function addLog(message, className = 'log-info') {
+            const log = document.getElementById('liveLog');
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${className}`;
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            log.appendChild(entry);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        // Start test
+        function startTest() {
+            if (!isConnected) {
+                addLog('❌ Not connected to WebSocket', 'log-error');
+                return;
+            }
+
+            addLog('🚀 Starting stress test...', 'log-info');
+            ws.send(JSON.stringify({
+                type: 'start_test',
+                experiments: 50,
+                events: 50,
+                attributes: 25,
+                features: 50
+            }));
+        }
+
+        // Stop test
+        function stopTest() {
+            if (!isConnected) {
+                addLog('❌ Not connected to WebSocket', 'log-error');
+                return;
+            }
+
+            addLog('⏹️ Stopping test...', 'log-info');
+            ws.send(JSON.stringify({ type: 'stop_test' }));
+        }
+
+        // Initialize on page load
+        window.onload = function() {
+            initCharts();
+            connectWebSocket();
+        };
+    </script>
+</body>
+</html>

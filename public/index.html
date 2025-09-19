@@ -247,6 +247,30 @@
             </div> -->
 
             <!-- A/B Testing Section -->
+              <!-- Quick Demo Actions -->
+            <div class="section">
+                <h2><span class="section-icon">⚡</span>Quick Demo Actions</h2>
+                <p>Try common scenarios with one click.</p>
+                
+                <div class="demo-actions">
+                    <div class="demo-btn" onclick="runQuickDemo('experiment')">
+                        <h4>🧪 A/B Test Demo</h4>
+                        <p>Test button color experiment</p>
+                    </div>
+                    <div class="demo-btn" onclick="runQuickDemo('purchase')">
+                        <h4>💰 Purchase Event</h4>
+                        <p>Log a sample purchase</p>
+                    </div>
+                    <div class="demo-btn" onclick="runQuickDemo('signup')">
+                        <h4>📝 User Signup</h4>
+                        <p>Set user attributes & log signup</p>
+                    </div>
+                    <div class="demo-btn" onclick="runQuickDemo('feature')">
+                        <h4>🚩 Feature Check</h4>
+                        <p>Check if dark mode is enabled</p>
+                    </div>
+                </div>
+            </div>
             <div class="section">
                 <h2><span class="section-icon">A</span>A/B Testing</h2>
                 <p>Test experiment assignment and track user behavior across different variants.</p>
@@ -341,30 +365,7 @@
                 <div id="featureResult" class="result" style="display: none;"></div>
             </div>
 
-            <!-- Quick Demo Actions -->
-            <div class="section">
-                <h2><span class="section-icon">⚡</span>Quick Demo Actions</h2>
-                <p>Try common scenarios with one click.</p>
-                
-                <div class="demo-actions">
-                    <div class="demo-btn" onclick="runQuickDemo('experiment')">
-                        <h4>🧪 A/B Test Demo</h4>
-                        <p>Test button color experiment</p>
-                    </div>
-                    <div class="demo-btn" onclick="runQuickDemo('purchase')">
-                        <h4>💰 Purchase Event</h4>
-                        <p>Log a sample purchase</p>
-                    </div>
-                    <div class="demo-btn" onclick="runQuickDemo('signup')">
-                        <h4>📝 User Signup</h4>
-                        <p>Set user attributes & log signup</p>
-                    </div>
-                    <div class="demo-btn" onclick="runQuickDemo('feature')">
-                        <h4>🚩 Feature Check</h4>
-                        <p>Check if dark mode is enabled</p>
-                    </div>
-                </div>
-            </div>
+           
         </div>
     </div>
 
@@ -508,7 +509,7 @@
         async function runQuickDemo(type) {
             switch (type) {
                 case 'experiment':
-                    document.getElementById('experimentKey').value = 'button-color';
+                    document.getElementById('experimentKey').value = 'mida_test1';
                     await getExperiment();
                     break;
                 case 'purchase':

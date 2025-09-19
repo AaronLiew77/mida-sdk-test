@@ -1,5 +1,5 @@
 const express = require('express');
-const Mida = require('./index.js');
+const Mida = require('mida-node');
 const path = require('path');
 
 const app = express();
@@ -160,6 +160,7 @@ app.get('/api/feature/:featureKey', async (req, res) => {
 
         console.log(`Checking feature ${featureKey} for user ${userId}`);
         const isEnabled = await mida.isFeatureEnabled(featureKey);
+        console.log("enabled", isEnabled);
         
         res.json({
             featureKey,

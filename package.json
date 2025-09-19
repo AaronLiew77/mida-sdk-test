@@ -23,14 +23,30 @@
     ],
     "dependencies": {
         "axios": "0.28.0",
-        "express": "^4.18.2"
-    },
-    "devDependencies": {
+        "express": "^4.18.2",
+        "mida-node": "^1.0.6",
+        "ws": "^8.14.2"
     },
     "scripts": {
         "start": "node demo.js",
         "demo": "node demo.js",
         "test": "node test-sdk.js",
-        "setup": "chmod +x setup.sh && ./setup.sh"
+        "setup": "chmod +x setup.sh && ./setup.sh",
+        "stress-test": "node stress-test.js",
+        "stress-test:light": "node stress-test.js --testName stress-test-light --experiments 50 --events 50 --attributes 25 --features 50 --concurrentUsers 5 --requestsPerUser 5",
+        "stress-test:medium": "node stress-test.js --testName stress-test-medium --experiments 100 --events 100 --attributes 50 --features 100 --concurrentUsers 10 --requestsPerUser 10",
+        "stress-test:heavy": "node stress-test.js --testName stress-test-heavy --experiments 500 --events 500 --attributes 100 --features 500 --concurrentUsers 25 --requestsPerUser 20",
+        "stress-test:extreme": "node stress-test.js --testName stress-test-extreme --experiments 1000 --events 1000 --attributes 200 --features 1000 --concurrentUsers 50 --requestsPerUser 30",
+        "reports": "node report-manager.js list",
+        "reports:open": "node report-manager.js latest",
+        "reports:cleanup": "node report-manager.js cleanup",
+        "diagnostic": "node diagnostic-test.js",
+        "sdk-test": "node sdk-stress-test.js",
+        "sdk-test:light": "node sdk-stress-test.js --testName sdk-stress-test-light --experiments 50 --events 50 --attributes 25 --features 50 --concurrentUsers 5 --requestsPerUser 5",
+        "sdk-test:medium": "node sdk-stress-test.js --testName sdk-stress-test-medium --experiments 100 --events 100 --attributes 50 --features 100 --concurrentUsers 10 --requestsPerUser 10",
+        "sdk-test:heavy": "node sdk-stress-test.js --testName sdk-stress-test-heavy --experiments 500 --events 500 --attributes 100 --features 500 --concurrentUsers 25 --requestsPerUser 20",
+        "live": "node live-monitor.js",
+        "live:start": "./start-live-monitor.sh",
+        "live:http": "node live-monitor-http.js"
     }
 }

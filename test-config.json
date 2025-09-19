@@ -1,0 +1,94 @@
+{
+  "stressTestConfigs": {
+    "light": {
+      "description": "Light load test - good for development",
+      "experiments": 50,
+      "events": 50,
+      "attributes": 25,
+      "features": 50,
+      "concurrentUsers": 5,
+      "requestsPerUser": 5
+    },
+    "medium": {
+      "description": "Medium load test - simulates moderate traffic",
+      "experiments": 100,
+      "events": 100,
+      "attributes": 50,
+      "features": 100,
+      "concurrentUsers": 10,
+      "requestsPerUser": 10
+    },
+    "heavy": {
+      "description": "Heavy load test - simulates high traffic",
+      "experiments": 500,
+      "events": 500,
+      "attributes": 100,
+      "features": 500,
+      "concurrentUsers": 25,
+      "requestsPerUser": 20
+    },
+    "extreme": {
+      "description": "Extreme load test - stress test limits",
+      "experiments": 1000,
+      "events": 1000,
+      "attributes": 200,
+      "features": 1000,
+      "concurrentUsers": 50,
+      "requestsPerUser": 30
+    }
+  },
+  "testScenarios": [
+    {
+      "name": "A/B Testing Stress",
+      "description": "Focus on experiment assignment performance",
+      "experiments": 200,
+      "events": 50,
+      "attributes": 25,
+      "features": 50,
+      "concurrentUsers": 15,
+      "requestsPerUser": 15
+    },
+    {
+      "name": "Event Tracking Burst",
+      "description": "High-frequency event logging test",
+      "experiments": 50,
+      "events": 300,
+      "attributes": 25,
+      "features": 50,
+      "concurrentUsers": 20,
+      "requestsPerUser": 20
+    },
+    {
+      "name": "Feature Flag Performance",
+      "description": "Test feature flag response times",
+      "experiments": 50,
+      "events": 50,
+      "attributes": 25,
+      "features": 200,
+      "concurrentUsers": 15,
+      "requestsPerUser": 15
+    },
+    {
+      "name": "Mixed Workload",
+      "description": "Realistic mixed API usage pattern",
+      "experiments": 100,
+      "events": 150,
+      "attributes": 50,
+      "features": 100,
+      "concurrentUsers": 12,
+      "requestsPerUser": 12
+    }
+  ],
+  "performanceThresholds": {
+    "maxResponseTime": 5000,
+    "minSuccessRate": 95,
+    "maxConcurrentErrors": 10,
+    "targetRequestsPerSecond": 50
+  },
+  "monitoring": {
+    "enableRealTimeStats": true,
+    "logLevel": "info",
+    "saveRawData": true,
+    "generateCharts": true
+  }
+}
